@@ -1,0 +1,92 @@
+╔════════════════════════════════════════════════════════════════╗
+║                                                                ║
+║            VG-LLM-Data로 Qwen3-VL 학습하기                    ║
+║                   (5분 Quick Start)                           ║
+║                                                                ║
+╚════════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  단계 1: Annotation 다운로드 (1-2분)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+cd /home/hyunseoki/3DRS
+bash scripts/download_scan2cap_data.sh
+
+다운로드되는 파일:
+✓ data/scan2cap_train_32frames.json (87.2 MB)
+✓ data/scan2cap_val_32frames.json (16.7 MB)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  단계 2: Enhanced Dataset Loader 활성화 (10초)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# 기존 loader 백업
+cp threeds/data/scan2cap_qwen3.py threeds/data/scan2cap_qwen3_original.py
+
+# VG-LLM-Data 지원 loader로 교체
+cp threeds/data/scan2cap_qwen3_vgllm.py threeds/data/scan2cap_qwen3.py
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  단계 3: Quick Test (5분, 10 samples)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+# Mini dataset 생성
+head -10 data/scan2cap_train_32frames.json > data/train_mini.json
+
+# 학습 (5분)
+python tools/train_qwen3_scan2cap.py \
+    --ann_train data/train_mini.json \
+    --posed_images_root data/posed_images \
+    --output_dir checkpoints/vgllm_test \
+    --epochs 1 --batch_size 1 --max_frames 8
+
+✓ 성공 시: "Training completed!" 메시지 출력
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  단계 4: Full Training (1-2시간)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+python tools/train_qwen3_scan2cap.py \
+    --ann_train data/scan2cap_train_32frames.json \
+    --posed_images_root data/posed_images \
+    --output_dir checkpoints/qwen3_vgllm \
+    --epochs 1 \
+    --batch_size 2 \
+    --max_frames 32
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  단계 5: Evaluation
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+python tools/eval_qwen3_scan2cap.py \
+    --model_path checkpoints/qwen3_vgllm/final \
+    --ann_eval data/scan2cap_val_32frames.json \
+    --posed_images_root data/posed_images \
+    --output_file results/qwen3_vgllm.jsonl
+
+기대 결과:
+  CIDEr: 45-55
+  BLEU-4: 23-28
+  METEOR: 19-24
+  ROUGE: 40-46
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  문제 해결
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+메모리 부족:
+  --batch_size 1 --max_frames 8 --gradient_accumulation_steps 4
+
+프레임 경로 오류:
+  ls data/posed_images/scannet_frames_25k/  # 디렉토리 구조 확인
+
+자세한 문서:
+  cat VG_LLM_DATA_GUIDE.md  # 완전한 가이드 (한글)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━

@@ -1,0 +1,85 @@
+############################
+# OS / Editor
+############################
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+
+.vscode/
+.idea/
+*.swp
+*.swo
+
+############################
+# Python
+############################
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# Virtualenv
+.venv/
+venv/
+ENV/
+env/
+
+# Testing / coverage
+.pytest_cache/
+.coverage
+coverage.xml
+htmlcov/
+.tox/
+.nox/
+
+# Type checking
+.mypy_cache/
+.pyre/
+.pytype/
+
+# Jupyter
+.ipynb_checkpoints/
+
+############################
+# Logs / temp
+############################
+*.log
+logs/
+tmp/
+temp/
+
+############################
+# Model / data artifacts (common)
+############################
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.pkl
+*.npz
+*.npy
+
+############################
+# Data directory policy
+# - Keep directory structure (tracked via placeholder)
+# - Ignore all files under data/
+############################
+data/**
+
+# But keep placeholders (so folders can exist in git)
+!data/**/.gitkeep
+
+# Optional: allow README inside data/
+!data/**/README.md
+
+checkpoints/**
+wandb/**

@@ -26,10 +26,10 @@
             "pin_memory": true
         },
         "allgather_partitions": true,
-        "allgather_bucket_size": 2e8,
+        "allgather_bucket_size": 200000000,
         "overlap_comm": false,
         "reduce_scatter": true,
-        "reduce_bucket_size": 2e8,
+        "reduce_bucket_size": 200000000,
         "contiguous_gradients": true
     },
     "gradient_accumulation_steps": "auto",
